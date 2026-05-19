@@ -1,0 +1,283 @@
+{
+  "dataset_name": "phase_1a_seed_examples",
+  "version": "0.1",
+  "status": "draft_for_domain_review",
+  "purpose": "Three synthetic examples to establish the first SmartLend dataset pattern for borrower scenarios, loan products, calculator expectations, and human-validated reference outputs.",
+  "privacy_note": "All examples are synthetic. Do not add real borrower names, phone numbers, addresses, WhatsApp messages, or raw loan documents to this file.",
+  "validation_note": "Risk flags and reference outputs are suggested drafts. Priyanka or another domain reviewer should validate final reference outputs before these become test fixtures.",
+  "borrower_scenarios": [
+    {
+      "borrower_scenario_id": "borrower_001",
+      "data_source_type": "synthetic",
+      "scenario_name": "Kirana inventory working-capital loan",
+      "business_type": "kirana_shop",
+      "monthly_income_inr": 22000,
+      "income_pattern": "daily_cash_sales",
+      "language": "hi",
+      "region": "maharashtra",
+      "shg_role": "member",
+      "loan_need": "inventory_purchase",
+      "repayment_capacity_context": "Borrower has steady daily shop sales and wants short-term inventory financing before a festival season.",
+      "notes_for_reviewer": "Intended as a relatively normal loan case with low processing fee and registered lender."
+    },
+    {
+      "borrower_scenario_id": "borrower_002",
+      "data_source_type": "synthetic",
+      "scenario_name": "Tailoring machine expansion loan with flat rate",
+      "business_type": "tailoring",
+      "monthly_income_inr": 18000,
+      "income_pattern": "seasonal_order_based_income",
+      "language": "mr",
+      "region": "maharashtra",
+      "shg_role": "member",
+      "loan_need": "equipment_purchase",
+      "repayment_capacity_context": "Borrower wants to buy a sewing machine and expects higher income during wedding season, but income is uneven month to month.",
+      "notes_for_reviewer": "Intended as an expensive flat-rate case where effective APR must be calculated before final risk labeling."
+    },
+    {
+      "borrower_scenario_id": "borrower_003",
+      "data_source_type": "synthetic",
+      "scenario_name": "Livestock emergency loan from unclear lender",
+      "business_type": "livestock",
+      "monthly_income_inr": 15000,
+      "income_pattern": "mixed_daily_and_weekly_sales",
+      "language": "hi",
+      "region": "maharashtra",
+      "shg_role": "group_leader",
+      "loan_need": "emergency_veterinary_expense",
+      "repayment_capacity_context": "Borrower needs quick funds for cattle treatment and is considering a lender found through a phone message.",
+      "notes_for_reviewer": "Intended as a suspicious/predatory case involving upfront fee, unclear lender status, and vague penalties."
+    }
+  ],
+  "loan_products": [
+    {
+      "loan_product_id": "loan_001",
+      "borrower_scenario_id": "borrower_001",
+      "data_source_type": "synthetic",
+      "lender_name": "Sample Registered Rural Finance NBFC",
+      "lender_status": "registered_nbfc",
+      "principal_inr": 40000,
+      "tenure_months": 12,
+      "interest_type": "reducing_balance",
+      "interest_rate_percent": 16,
+      "emi_inr": null,
+      "processing_fee_percent": 1,
+      "processing_fee_amount_inr": null,
+      "insurance_fee_amount_inr": 0,
+      "other_fee_amount_inr": 0,
+      "penalty_terms": "Late fee applies after grace period; amount not included in this synthetic case.",
+      "upfront_payment_before_disbursement": false,
+      "disclosure_notes": "Interest rate, tenure, and processing fee are clearly stated.",
+      "notes_for_reviewer": "Candidate low/medium risk case, subject to calculator policy."
+    },
+    {
+      "loan_product_id": "loan_002",
+      "borrower_scenario_id": "borrower_002",
+      "data_source_type": "synthetic",
+      "lender_name": "Sample Equipment Finance Provider",
+      "lender_status": "registered_nbfc",
+      "principal_inr": 60000,
+      "tenure_months": 18,
+      "interest_type": "flat",
+      "interest_rate_percent": 24,
+      "emi_inr": null,
+      "processing_fee_percent": 3,
+      "processing_fee_amount_inr": null,
+      "insurance_fee_amount_inr": 1800,
+      "other_fee_amount_inr": 500,
+      "penalty_terms": "Late payment penalty mentioned but exact calculation is unclear.",
+      "upfront_payment_before_disbursement": false,
+      "disclosure_notes": "Flat interest and processing fee are disclosed, but effective APR and penalty calculation are not clear.",
+      "notes_for_reviewer": "Candidate high-cost case; high effective APR should only be finalized after calculator conversion."
+    },
+    {
+      "loan_product_id": "loan_003",
+      "borrower_scenario_id": "borrower_003",
+      "data_source_type": "synthetic",
+      "lender_name": "Fast Cash Message Loan",
+      "lender_status": "unknown",
+      "principal_inr": 25000,
+      "tenure_months": 6,
+      "interest_type": "flat",
+      "interest_rate_percent": 30,
+      "emi_inr": null,
+      "processing_fee_percent": null,
+      "processing_fee_amount_inr": 2500,
+      "insurance_fee_amount_inr": null,
+      "other_fee_amount_inr": 0,
+      "penalty_terms": "Penalty not clearly disclosed; lender says extra charges may apply for late payment.",
+      "upfront_payment_before_disbursement": true,
+      "disclosure_notes": "Lender asks borrower to pay a fee before disbursement and does not provide clear registration details.",
+      "notes_for_reviewer": "Candidate high-risk/predatory case."
+    }
+  ],
+  "calculator_cases": [
+    {
+      "calculator_case_id": "calc_001",
+      "loan_product_id": "loan_001",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 40000,
+        "tenure_months": 12,
+        "interest_type": "reducing_balance",
+        "interest_rate_percent": 16,
+        "processing_fee_percent": 1,
+        "insurance_fee_amount_inr": 0,
+        "other_fee_amount_inr": 0
+      },
+      "suggested_expected": {
+        "risk_level": "low_or_medium",
+        "risk_flags": [],
+        "processing_fee_amount_inr": 400,
+        "total_known_fees_inr": 400,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "Final EMI, total interest, total repayment, and APR should be computed by calculator implementation."
+    },
+    {
+      "calculator_case_id": "calc_002",
+      "loan_product_id": "loan_002",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 60000,
+        "tenure_months": 18,
+        "interest_type": "flat",
+        "interest_rate_percent": 24,
+        "processing_fee_percent": 3,
+        "insurance_fee_amount_inr": 1800,
+        "other_fee_amount_inr": 500
+      },
+      "suggested_expected": {
+        "risk_level": "needs_review",
+        "risk_flags": [
+          {
+            "flag": "processing_fee_above_threshold",
+            "reason": "Processing fee is 3%, above the current configurable 2% threshold."
+          },
+          {
+            "flag": "effective_apr_to_be_calculated",
+            "reason": "Flat rate must be converted before assigning final APR risk."
+          },
+          {
+            "flag": "unclear_penalty_terms",
+            "reason": "Penalty is mentioned but calculation is unclear."
+          },
+          {
+            "flag": "bundled_insurance_present",
+            "reason": "Insurance fee is included and should be checked for disclosure and consent."
+          }
+        ],
+        "processing_fee_amount_inr": 1800,
+        "total_known_fees_inr": 4100,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "Do not finalize high_effective_apr until the calculator policy converts flat rate to effective APR."
+    },
+    {
+      "calculator_case_id": "calc_003",
+      "loan_product_id": "loan_003",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 25000,
+        "tenure_months": 6,
+        "interest_type": "flat",
+        "interest_rate_percent": 30,
+        "processing_fee_amount_inr": 2500,
+        "insurance_fee_amount_inr": null,
+        "other_fee_amount_inr": 0,
+        "upfront_payment_before_disbursement": true
+      },
+      "suggested_expected": {
+        "risk_level": "high",
+        "risk_flags": [
+          {
+            "flag": "upfront_payment_before_disbursement",
+            "reason": "Lender asks for payment before disbursing the loan."
+          },
+          {
+            "flag": "lender_status_unknown",
+            "reason": "Lender registration status is unknown and must be verified."
+          },
+          {
+            "flag": "processing_fee_above_threshold",
+            "reason": "Processing fee amount is 10% of principal."
+          },
+          {
+            "flag": "unclear_penalty_terms",
+            "reason": "Late payment charges are not clearly disclosed."
+          },
+          {
+            "flag": "effective_apr_to_be_calculated",
+            "reason": "Flat rate and fees must be converted before assigning final APR risk."
+          }
+        ],
+        "processing_fee_amount_inr": 2500,
+        "total_known_fees_inr": 2500,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "This case should trigger strong product/domain review even before exact APR is computed because of upfront payment and unknown lender status."
+    }
+  ],
+  "reference_outputs": [
+    {
+      "reference_output_id": "ref_001",
+      "borrower_scenario_id": "borrower_001",
+      "loan_product_id": "loan_001",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "low_or_medium",
+      "expected_user_response": "This loan appears more transparent than many risky offers because the lender is marked as registered and the processing fee is low. You should still ask for the exact EMI, total repayment amount, and APR before accepting.",
+      "expected_recommendations": [
+        "Ask the lender for the EMI schedule and total repayment amount.",
+        "Ask for APR or reducing-balance cost in writing.",
+        "Confirm late fee terms before signing."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "Please confirm whether this should be low or medium risk for the target user."
+    },
+    {
+      "reference_output_id": "ref_002",
+      "borrower_scenario_id": "borrower_002",
+      "loan_product_id": "loan_002",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "needs_review_or_high",
+      "expected_user_response": "This loan needs careful review. The quoted interest is a flat rate, the processing fee is above the current threshold, insurance is added, and the penalty terms are unclear. The true annual cost may be much higher than the quoted rate.",
+      "expected_recommendations": [
+        "Ask the lender to show the APR or reducing-balance equivalent.",
+        "Ask whether insurance is optional and get the consent/disclosure in writing.",
+        "Negotiate the processing fee.",
+        "Ask for a clear late-payment penalty schedule."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "Please validate final risk level after calculator APR policy is confirmed."
+    },
+    {
+      "reference_output_id": "ref_003",
+      "borrower_scenario_id": "borrower_003",
+      "loan_product_id": "loan_003",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "high",
+      "expected_user_response": "This loan looks risky. The lender status is unclear, the lender asks for payment before disbursement, the processing fee is very high, and penalties are not clearly explained. Do not pay any upfront fee before verifying the lender.",
+      "expected_recommendations": [
+        "Do not pay money before loan disbursement.",
+        "Verify whether the lender is registered with RBI/NBFC records.",
+        "Ask for all fees, penalties, APR, and repayment schedule in writing.",
+        "Consider checking with a trusted SHG leader or registered financial institution before proceeding."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "Please validate whether the warning tone is appropriate and whether additional grievance guidance should be added."
+    }
+  ],
+  "open_questions_for_priyanka_and_team": [
+    "Do these three scenarios feel realistic for Mann Deshi users?",
+    "Should the first example be labeled low risk or medium risk?",
+    "What phrasing should SmartLend use when warning users about upfront fees?",
+    "Should bundled insurance be treated as a risk flag by default or only when disclosure/consent is unclear?",
+    "Which person or role is allowed to change human_validated from false to true?"
+  ]
+}
