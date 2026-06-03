@@ -1,0 +1,504 @@
+{
+  "dataset_name": "phase_1b_seed_examples",
+  "version": "0.1",
+  "status": "draft_for_domain_review",
+  "purpose": "Five additional synthetic examples extending the SmartLend seed dataset. Covers SHG group loans, digital app loans, refinancing traps, aggressive recovery clauses, and government scheme misrepresentation.",
+  "privacy_note": "All examples are synthetic. Do not add real borrower names, phone numbers, addresses, WhatsApp messages, or raw loan documents to this file.",
+  "validation_note": "Risk flags and reference outputs are suggested drafts. Priyanka or another domain reviewer should validate final reference outputs before these become test fixtures.",
+
+  "borrower_scenarios": [
+    {
+      "borrower_scenario_id": "borrower_004",
+      "data_source_type": "synthetic",
+      "scenario_name": "SHG group collective loan via group leader",
+      "business_type": "mixed_shg_group",
+      "monthly_income_inr": 19000,
+      "income_pattern": "weekly_group_collection",
+      "language": "mr",
+      "region": "maharashtra",
+      "shg_role": "group_leader",
+      "loan_need": "group_working_capital",
+      "repayment_capacity_context": "Group leader is taking a single loan on behalf of 12 SHG members. Each member's share is approximately 5,000 INR. Members make weekly contributions to the group leader who then repays the lender. Individual members have not seen the loan agreement.",
+      "notes_for_reviewer": "Key risk is that individual members may not understand their per-member liability or the full loan terms. Does SmartLend need to calculate per-member EMI burden separately? Is per-member affordability check in scope for MVP?"
+    },
+    {
+      "borrower_scenario_id": "borrower_005",
+      "data_source_type": "synthetic",
+      "scenario_name": "Digital app loan offer received via WhatsApp message",
+      "business_type": "kirana_shop",
+      "monthly_income_inr": 20000,
+      "income_pattern": "daily_cash_sales",
+      "language": "hi",
+      "region": "maharashtra",
+      "shg_role": "member",
+      "loan_need": "inventory_purchase",
+      "repayment_capacity_context": "Borrower received an unsolicited WhatsApp message with a loan offer. No physical agreement exists. Borrower has a screenshot of the loan offer screen from the lender's app showing principal, EMI, and a short tenure. The lender is a fintech DLA.",
+      "notes_for_reviewer": "This scenario tests the extraction path when there is no paper document — only a screenshot. Should the DLA be verified against RBI's CIMS portal? How should the system handle partial information in a screenshot?"
+    },
+    {
+      "borrower_scenario_id": "borrower_006",
+      "data_source_type": "synthetic",
+      "scenario_name": "Top-up loan offered to repay existing MFI loan",
+      "business_type": "tailoring",
+      "monthly_income_inr": 17000,
+      "income_pattern": "seasonal_order_based_income",
+      "language": "mr",
+      "region": "maharashtra",
+      "shg_role": "member",
+      "loan_need": "repay_existing_loan",
+      "repayment_capacity_context": "Borrower has an existing MFI loan with 8 months remaining and is struggling with repayments during a low-season period. A different lender has offered a top-up loan to clear the existing balance. The new loan has a longer tenure and a higher all-in cost.",
+      "notes_for_reviewer": "This is a debt-cycle scenario. Does SmartLend flag rollover/refinancing structure as a risk even if the rate itself is not above threshold? Should the advisory explicitly name debt trap risk?"
+    },
+    {
+      "borrower_scenario_id": "borrower_007",
+      "data_source_type": "synthetic",
+      "scenario_name": "Registered NBFC with aggressive recovery and data-access clauses",
+      "business_type": "livestock",
+      "monthly_income_inr": 16000,
+      "income_pattern": "mixed_daily_and_weekly_sales",
+      "language": "hi",
+      "region": "maharashtra",
+      "shg_role": "member",
+      "loan_need": "livestock_purchase",
+      "repayment_capacity_context": "Borrower is taking a loan from a lender that appears in the RBI registry. Interest rate and processing fee are within acceptable bounds. However, the loan agreement requires the borrower to grant the app permission to access phone contacts, call logs, and SMS, and allows the lender to contact personal guarantors and family members without a missed payment first occurring.",
+      "notes_for_reviewer": "This scenario tests that the Red Flag Scanner fires on clause content independent of rate and lender registration status. Should clause-level flags be weighted as highly as rate flags in the risk score? Priyanka to confirm whether these clause types are common in field agreements."
+    },
+    {
+      "borrower_scenario_id": "borrower_008",
+      "data_source_type": "synthetic",
+      "scenario_name": "Loan falsely marketed as PM Mudra or government scheme",
+      "business_type": "kirana_shop",
+      "monthly_income_inr": 21000,
+      "income_pattern": "daily_cash_sales",
+      "language": "hi",
+      "region": "maharashtra",
+      "shg_role": "member",
+      "loan_need": "business_expansion",
+      "repayment_capacity_context": "Borrower was told by an agent that this loan is under the PM Mudra Yojana scheme with subsidised interest. The agreement, however, shows a commercial NBFC name, a processing fee, and an interest rate above Mudra scheme norms. The borrower believes they are receiving a government-subsidised loan.",
+      "notes_for_reviewer": "Does SmartLend have a reference table of scheme norms (Mudra, DAY-NRLM, etc.) to compare against extracted terms? Should the advisory include a direct link or guidance to verify scheme eligibility with the official source?"
+    }
+  ],
+
+  "loan_products": [
+    {
+      "loan_product_id": "loan_004",
+      "borrower_scenario_id": "borrower_004",
+      "data_source_type": "synthetic",
+      "lender_name": "Sample Rural Cooperative Lender",
+      "lender_status": "registered_nbfc",
+      "principal_inr": 60000,
+      "tenure_months": 12,
+      "interest_type": "reducing_balance",
+      "interest_rate_percent": 18,
+      "emi_inr": null,
+      "processing_fee_percent": 1.5,
+      "processing_fee_amount_inr": null,
+      "insurance_fee_amount_inr": 0,
+      "other_fee_amount_inr": 0,
+      "penalty_terms": "Late payment fee of 2% per month on overdue amount. Grace period of 3 days.",
+      "upfront_payment_before_disbursement": false,
+      "disclosure_notes": "Loan is in the group leader's name. Individual member liability is not documented in the agreement.",
+      "notes_for_reviewer": "Per-member principal is approximately 5,000 INR for 12 members. Per-member EMI and total repayment should be calculated. Rate is borderline — domain reviewer to confirm whether 18% reducing balance is within acceptable range for cooperative lending."
+    },
+    {
+      "loan_product_id": "loan_005",
+      "borrower_scenario_id": "borrower_005",
+      "data_source_type": "synthetic",
+      "lender_name": "QuickRupee DLA (name from screenshot)",
+      "lender_status": "unknown",
+      "principal_inr": 15000,
+      "tenure_months": 3,
+      "interest_type": "flat",
+      "interest_rate_percent": 36,
+      "emi_inr": 5800,
+      "processing_fee_percent": null,
+      "processing_fee_amount_inr": 750,
+      "insurance_fee_amount_inr": null,
+      "other_fee_amount_inr": 0,
+      "penalty_terms": "Not visible in screenshot.",
+      "upfront_payment_before_disbursement": false,
+      "disclosure_notes": "Information extracted from WhatsApp screenshot only. APR, penalty terms, and full fee schedule are not visible. Lender DLA registration status is unverified.",
+      "notes_for_reviewer": "EMI figure in screenshot (5,800) is higher than expected from principal and rate alone — suggests undisclosed charges. Should the system flag EMI inconsistency as a separate risk signal?"
+    },
+    {
+      "loan_product_id": "loan_006",
+      "borrower_scenario_id": "borrower_006",
+      "data_source_type": "synthetic",
+      "lender_name": "Sample Top-Up Finance NBFC",
+      "lender_status": "registered_nbfc",
+      "principal_inr": 45000,
+      "tenure_months": 24,
+      "interest_type": "flat",
+      "interest_rate_percent": 22,
+      "emi_inr": null,
+      "processing_fee_percent": 2,
+      "processing_fee_amount_inr": null,
+      "insurance_fee_amount_inr": 1200,
+      "other_fee_amount_inr": 0,
+      "penalty_terms": "Prepayment penalty of 3% of outstanding principal if repaid before 12 months.",
+      "upfront_payment_before_disbursement": false,
+      "disclosure_notes": "Lender states new loan will clear existing balance. Net disbursement to borrower after clearing old loan is approximately 10,000 INR. Total repayment obligation significantly increases.",
+      "notes_for_reviewer": "The true incremental cost of this refinancing is large relative to the net cash the borrower receives. Should SmartLend calculate net-new-cash-received versus total-new-repayment-obligation as a debt trap indicator? Prepayment penalty also traps the borrower in the new loan."
+    },
+    {
+      "loan_product_id": "loan_007",
+      "borrower_scenario_id": "borrower_007",
+      "data_source_type": "synthetic",
+      "lender_name": "Sample Digital Lender NBFC",
+      "lender_status": "registered_nbfc",
+      "principal_inr": 30000,
+      "tenure_months": 12,
+      "interest_type": "reducing_balance",
+      "interest_rate_percent": 20,
+      "emi_inr": null,
+      "processing_fee_percent": 1.5,
+      "processing_fee_amount_inr": null,
+      "insurance_fee_amount_inr": 0,
+      "other_fee_amount_inr": 0,
+      "penalty_terms": "Late fee of 3% per month on overdue EMI. Lender may contact guarantors and family members in case of default.",
+      "upfront_payment_before_disbursement": false,
+      "disclosure_notes": "Agreement requires app installation and grants lender access to phone contacts, SMS, and call logs. Clause permits contacting third parties before any missed payment occurs.",
+      "notes_for_reviewer": "Rate and fee are borderline acceptable but clause content is the primary concern. RBI Digital Lending Directions 2025 explicitly restrict DLA access to contacts, call logs, and SMS. This case should trigger clause-level flags even though the lender is registered."
+    },
+    {
+      "loan_product_id": "loan_008",
+      "borrower_scenario_id": "borrower_008",
+      "data_source_type": "synthetic",
+      "lender_name": "Sample Commercial NBFC (agent claims Mudra affiliation)",
+      "lender_status": "registered_nbfc",
+      "principal_inr": 50000,
+      "tenure_months": 36,
+      "interest_type": "reducing_balance",
+      "interest_rate_percent": 19,
+      "emi_inr": null,
+      "processing_fee_percent": 2,
+      "processing_fee_amount_inr": null,
+      "insurance_fee_amount_inr": 1500,
+      "other_fee_amount_inr": 0,
+      "penalty_terms": "Late payment fee of 24% per annum on overdue amount.",
+      "upfront_payment_before_disbursement": false,
+      "disclosure_notes": "Agreement has no mention of PM Mudra Yojana or government subsidy. Borrower was verbally told the loan is a Mudra loan by the agent. Interest rate is above Mudra scheme norms.",
+      "notes_for_reviewer": "Mudra Shishu loans are capped at 50,000 INR at bank rates typically 10-12%. Mudra Kishore goes to 5 lakh. This lender appears to be using Mudra branding without actual scheme linkage. Should SmartLend include a scheme verification advisory? Does the RAG need a Mudra/DAY-NRLM scheme norms reference table?"
+    }
+  ],
+
+  "calculator_cases": [
+    {
+      "calculator_case_id": "calc_004",
+      "loan_product_id": "loan_004",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 60000,
+        "tenure_months": 12,
+        "interest_type": "reducing_balance",
+        "interest_rate_percent": 18,
+        "processing_fee_percent": 1.5,
+        "insurance_fee_amount_inr": 0,
+        "other_fee_amount_inr": 0,
+        "group_member_count": 12
+      },
+      "suggested_expected": {
+        "risk_level": "low_or_medium",
+        "risk_flags": [
+          {
+            "flag": "group_liability_undocumented",
+            "reason": "Individual member liability is not documented in the agreement. Members may not be aware of their share of the obligation."
+          },
+          {
+            "flag": "per_member_burden_check_needed",
+            "reason": "Per-member EMI share should be calculated and assessed against individual repayment capacity."
+          }
+        ],
+        "processing_fee_amount_inr": 900,
+        "total_known_fees_inr": 900,
+        "per_member_principal_inr": 5000,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "Is group_member_count a field SmartLend should capture during the audit flow? Should per-member EMI be shown to the group leader as part of the advisory response?"
+    },
+    {
+      "calculator_case_id": "calc_005",
+      "loan_product_id": "loan_005",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 15000,
+        "tenure_months": 3,
+        "interest_type": "flat",
+        "interest_rate_percent": 36,
+        "processing_fee_amount_inr": 750,
+        "insurance_fee_amount_inr": null,
+        "other_fee_amount_inr": 0,
+        "stated_emi_inr": 5800,
+        "upfront_payment_before_disbursement": false,
+        "input_source": "screenshot_partial"
+      },
+      "suggested_expected": {
+        "risk_level": "high",
+        "risk_flags": [
+          {
+            "flag": "lender_status_unknown",
+            "reason": "DLA registration status cannot be verified from screenshot alone."
+          },
+          {
+            "flag": "effective_apr_to_be_calculated",
+            "reason": "Flat rate of 36% must be converted to effective APR."
+          },
+          {
+            "flag": "emi_inconsistency",
+            "reason": "Stated EMI of 5,800 INR is higher than expected from principal and stated rate alone, suggesting undisclosed charges."
+          },
+          {
+            "flag": "penalty_terms_not_visible",
+            "reason": "Penalty terms are not visible in the screenshot. Full agreement must be obtained."
+          },
+          {
+            "flag": "partial_information_input",
+            "reason": "Input is from a screenshot only. Key terms may be missing. Full loan agreement should be requested."
+          }
+        ],
+        "processing_fee_amount_inr": 750,
+        "total_known_fees_inr": 750,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "EMI inconsistency flag is a new signal type — should this be a standard calculator output? The gap between stated EMI and calculated EMI may indicate hidden charges the extractor cannot see."
+    },
+    {
+      "calculator_case_id": "calc_006",
+      "loan_product_id": "loan_006",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 45000,
+        "tenure_months": 24,
+        "interest_type": "flat",
+        "interest_rate_percent": 22,
+        "processing_fee_percent": 2,
+        "insurance_fee_amount_inr": 1200,
+        "other_fee_amount_inr": 0,
+        "existing_loan_balance_cleared_inr": 35000,
+        "net_disbursement_inr": 10000,
+        "prepayment_penalty_percent": 3
+      },
+      "suggested_expected": {
+        "risk_level": "high",
+        "risk_flags": [
+          {
+            "flag": "refinancing_debt_cycle_risk",
+            "reason": "New loan is being used to repay an existing loan. Net new cash to borrower is approximately 10,000 INR while total new repayment obligation is significantly higher."
+          },
+          {
+            "flag": "effective_apr_to_be_calculated",
+            "reason": "Flat rate must be converted to effective APR before final risk assignment."
+          },
+          {
+            "flag": "processing_fee_above_threshold",
+            "reason": "Processing fee is 2% — at the configurable threshold boundary. Domain reviewer to confirm whether this should be flagged."
+          },
+          {
+            "flag": "bundled_insurance_present",
+            "reason": "Insurance fee included. Disclosure and consent should be verified."
+          },
+          {
+            "flag": "prepayment_penalty_present",
+            "reason": "Prepayment penalty of 3% applies within 12 months, limiting the borrower's ability to exit the loan early."
+          }
+        ],
+        "processing_fee_amount_inr": 900,
+        "total_known_fees_inr": 2100,
+        "net_cash_to_borrower_inr": 10000,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "Net cash to borrower versus total repayment obligation is a new ratio this case introduces. Should the Rate Calculator output this as a standard field for refinancing cases? Priyanka to confirm whether top-up/rollover loans are common in the Mann Deshi borrower population."
+    },
+    {
+      "calculator_case_id": "calc_007",
+      "loan_product_id": "loan_007",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 30000,
+        "tenure_months": 12,
+        "interest_type": "reducing_balance",
+        "interest_rate_percent": 20,
+        "processing_fee_percent": 1.5,
+        "insurance_fee_amount_inr": 0,
+        "other_fee_amount_inr": 0,
+        "clause_flags_from_scanner": [
+          "app_permission_contacts_required",
+          "app_permission_sms_required",
+          "app_permission_call_logs_required",
+          "third_party_contact_before_default"
+        ]
+      },
+      "suggested_expected": {
+        "risk_level": "high",
+        "risk_flags": [
+          {
+            "flag": "excessive_app_permissions_required",
+            "reason": "Agreement requires access to phone contacts, SMS, and call logs. RBI Digital Lending Directions 2025 prohibit DLAs from accessing these resources."
+          },
+          {
+            "flag": "third_party_contact_before_default",
+            "reason": "Lender may contact guarantors and family members before any missed payment. This is coercive recovery practice under RBI guidelines."
+          },
+          {
+            "flag": "rate_borderline",
+            "reason": "20% reducing balance is within range but on the higher end for this loan size. Acceptable but worth noting."
+          }
+        ],
+        "processing_fee_amount_inr": 450,
+        "total_known_fees_inr": 450,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "This case tests that risk_level can be high even when the lender is registered and the rate is acceptable. The clause flags from the Red Flag Scanner should be able to override a low rate-based risk score. Is the escalation logic for clause-driven high risk defined in the PRD? Should the advisory explicitly mention RBI Digital Lending Directions 2025 to the borrower?"
+    },
+    {
+      "calculator_case_id": "calc_008",
+      "loan_product_id": "loan_008",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 50000,
+        "tenure_months": 36,
+        "interest_type": "reducing_balance",
+        "interest_rate_percent": 19,
+        "processing_fee_percent": 2,
+        "insurance_fee_amount_inr": 1500,
+        "other_fee_amount_inr": 0,
+        "scheme_claim": "PM Mudra Yojana",
+        "scheme_claim_in_agreement": false
+      },
+      "suggested_expected": {
+        "risk_level": "medium_or_high",
+        "risk_flags": [
+          {
+            "flag": "scheme_misrepresentation",
+            "reason": "Borrower was told loan is under PM Mudra Yojana but the agreement contains no mention of the scheme. Rate exceeds Mudra scheme norms."
+          },
+          {
+            "flag": "verbal_claim_not_in_agreement",
+            "reason": "Any promise made verbally by an agent but not in the written agreement is not enforceable."
+          },
+          {
+            "flag": "bundled_insurance_present",
+            "reason": "Insurance fee included and should be verified for disclosure and consent."
+          },
+          {
+            "flag": "effective_apr_to_be_calculated",
+            "reason": "All-in cost including insurance must be computed to confirm final risk level."
+          }
+        ],
+        "processing_fee_amount_inr": 1000,
+        "total_known_fees_inr": 2500,
+        "scheme_claim": "PM Mudra Yojana",
+        "scheme_verified": false,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "Scheme misrepresentation is a new flag type. Does the RAG need a scheme norms reference table (Mudra Shishu cap 50k at ~10-12%, Kishore up to 5L, etc.)? Should the advisory guide the borrower to verify scheme eligibility directly with a bank or NABARD office?"
+    }
+  ],
+
+  "reference_outputs": [
+    {
+      "reference_output_id": "ref_004",
+      "borrower_scenario_id": "borrower_004",
+      "loan_product_id": "loan_004",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "low_or_medium",
+      "expected_user_response": "This loan is in your name as group leader, which means you are responsible for the full repayment even if some members cannot contribute. The lender appears to be registered and the interest rate is within a reasonable range. Before signing, make sure every group member understands their share of the EMI and what happens if someone cannot pay.",
+      "expected_recommendations": [
+        "Calculate each member's share of the monthly repayment and confirm all members can afford it.",
+        "Ask the lender to document individual member liability in writing.",
+        "Share the loan terms with all group members before signing, not just the group leader.",
+        "Confirm the grace period and late fee terms with the lender."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "Is the tone appropriate for a group leader who may be more financially experienced than a typical member? Should the advisory include per-member EMI once the calculator produces it?"
+    },
+    {
+      "reference_output_id": "ref_005",
+      "borrower_scenario_id": "borrower_005",
+      "loan_product_id": "loan_005",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "high",
+      "expected_user_response": "This loan offer came through a WhatsApp message and we could not verify whether the lender is registered with the RBI. The interest rate is very high and the monthly payment shown is higher than expected, which suggests there may be hidden charges not visible in the screenshot. Do not agree to this loan until you have seen the full written agreement.",
+      "expected_recommendations": [
+        "Ask the lender to send the complete loan agreement in writing before agreeing to anything.",
+        "Check whether this lender's app is listed on the RBI's approved digital lending app list.",
+        "Do not share your Aadhaar, bank account details, or phone OTP until you have verified the lender.",
+        "Ask a trusted SHG leader or bank representative to review the agreement with you."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "Should the advisory mention the RBI SACHET portal or CIMS portal by name? Is that level of detail appropriate for a voice-delivered Marathi or Hindi response, or should it be simplified further?"
+    },
+    {
+      "reference_output_id": "ref_006",
+      "borrower_scenario_id": "borrower_006",
+      "loan_product_id": "loan_006",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "high",
+      "expected_user_response": "This new loan will clear your existing loan, but you will owe much more money in total. Out of 45,000 rupees, about 35,000 goes to your old lender and only 10,000 comes to you directly. You will then repay the full 45,000 plus interest and fees over two years. This kind of arrangement can make debt harder to manage, not easier. Think carefully before agreeing.",
+      "expected_recommendations": [
+        "Calculate the total amount you will repay on the new loan and compare it with what you still owe on the old loan.",
+        "Ask whether you can negotiate a repayment holiday or reduced EMI on the existing loan instead.",
+        "Note that you will face a penalty if you want to repay this new loan early.",
+        "Speak with your SHG leader or a financial counsellor before agreeing to this arrangement."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "The plain-language explanation of net cash received versus total obligation is important here. Is the phrasing clear enough for a low-literacy borrower when delivered by voice in Marathi or Hindi? Priyanka to advise on common vocabulary used in the field for this type of situation."
+    },
+    {
+      "reference_output_id": "ref_007",
+      "borrower_scenario_id": "borrower_007",
+      "loan_product_id": "loan_007",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "high",
+      "expected_user_response": "The lender is registered and the interest rate is acceptable, but this loan agreement has serious problems in its conditions. It requires you to give the lender's app access to your phone contacts, your messages, and your call history. This is not allowed under RBI rules. The agreement also allows the lender to contact your family members and neighbours even before you miss a payment. Do not agree to these conditions.",
+      "expected_recommendations": [
+        "Do not install an app or grant phone permissions that are not needed for your loan repayment.",
+        "Ask the lender to remove the clauses requiring phone contacts, SMS, and call log access.",
+        "You have the right to refuse these permissions under RBI Digital Lending rules.",
+        "If the lender insists on these conditions, consider a different lender.",
+        "If you have already agreed and feel pressured, you can file a complaint with the RBI Ombudsman."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "This response tells the borrower to reject specific clauses. Is SmartLend comfortable with that level of direct advice, or should it be framed more as information about their rights? Also, should the grievance filing guidance be included in MVP or deferred to the Grievance Filing skill in Phase 2?"
+    },
+    {
+      "reference_output_id": "ref_008",
+      "borrower_scenario_id": "borrower_008",
+      "loan_product_id": "loan_008",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "medium_or_high",
+      "expected_user_response": "The agent told you this is a PM Mudra Yojana loan, but the agreement you shared does not mention Mudra anywhere. A genuine Mudra loan would come from a bank or authorised lender and the agreement would state the scheme name and conditions. The interest rate in this agreement is also higher than what Mudra loans typically charge. This may not be a government scheme loan.",
+      "expected_recommendations": [
+        "Ask the lender to show the Mudra scheme reference number or government scheme documentation in writing.",
+        "Visit your nearest bank branch or NABARD office to check your eligibility for a genuine Mudra loan directly.",
+        "Do not rely on what an agent says verbally — only what is written in the agreement is legally binding.",
+        "If the lender cannot provide scheme documentation, treat this as a standard commercial loan and evaluate it on those terms."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "Should the advisory name Mudra interest rate norms explicitly (e.g. typically bank base rate, around 10-12% for Shishu)? Does the RAG need a scheme reference table before this advisory can be reliably generated? Priyanka to confirm whether scheme misrepresentation by agents is a known pattern in the Mann Deshi borrower population."
+    }
+  ],
+
+  "open_questions_for_priyanka_and_team": [
+    "borrower_004: Is taking a group loan in the leader's name the most common pattern in Mann Deshi SHGs, or do lenders sometimes issue individual agreements to each member?",
+    "borrower_005: Should SmartLend prompt the user to request a full agreement before completing the audit, or attempt a partial audit from the screenshot and flag the incompleteness?",
+    "borrower_006: Is the top-up/refinancing pattern common enough in the Mann Deshi borrower population to warrant a dedicated advisory template?",
+    "borrower_007: Are phone contact and SMS access clauses present in agreements the borrowers you have worked with have actually signed?",
+    "borrower_008: How frequently do field agents misrepresent commercial loans as government scheme loans in the Maharashtra SHG context?",
+    "calc_005: Should EMI inconsistency (stated EMI higher than calculated EMI from disclosed terms) be a standard calculator output field?",
+    "calc_006: Should net cash to borrower versus total repayment obligation be a standard calculator output for refinancing cases?",
+    "calc_007: Should clause-level flags from the Red Flag Scanner be able to elevate a case to high risk even when the rate and lender registration are acceptable?",
+    "calc_008: Does the RAG need a government scheme norms reference table (Mudra, DAY-NRLM, etc.) before the scheme misrepresentation flag can be reliably generated?",
+    "general: Should reference output language be closer to what the TTS voice would actually say, or is the current English draft sufficient for domain review purposes?"
+  ]
+}
