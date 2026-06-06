@@ -2,7 +2,7 @@
   "dataset_name": "phase_1b_seed_examples",
   "version": "0.1",
   "status": "draft_for_domain_review",
-  "purpose": "Five additional synthetic examples extending the SmartLend seed dataset. Covers SHG group loans, digital app loans, refinancing traps, aggressive recovery clauses, and government scheme misrepresentation.",
+  "purpose": "Seven synthetic examples extending the SmartLend seed dataset. Covers SHG group loans, digital app loans, refinancing traps, aggressive recovery clauses, government scheme misrepresentation, zero-interest BNPL traps, and out-of-band DSA cash commissions.",
   "privacy_note": "All examples are synthetic. Do not add real borrower names, phone numbers, addresses, WhatsApp messages, or raw loan documents to this file.",
   "validation_note": "Risk flags and reference outputs are suggested drafts. Priyanka or another domain reviewer should validate final reference outputs before these become test fixtures.",
 
@@ -76,6 +76,34 @@
       "loan_need": "business_expansion",
       "repayment_capacity_context": "Borrower was told by an agent that this loan is under the PM Mudra Yojana scheme with subsidised interest. The agreement, however, shows a commercial NBFC name, a processing fee, and an interest rate above Mudra scheme norms. The borrower believes they are receiving a government-subsidised loan.",
       "notes_for_reviewer": "Does SmartLend have a reference table of scheme norms (Mudra, DAY-NRLM, etc.) to compare against extracted terms? Should the advisory include a direct link or guidance to verify scheme eligibility with the official source?"
+    },
+    {
+      "borrower_scenario_id": "borrower_009",
+      "data_source_type": "synthetic",
+      "scenario_name": "The 'Zero-Interest' Equipment Loan with massive upfront and daily penalty fees",
+      "business_type": "dairy_farming",
+      "monthly_income_inr": 28000,
+      "income_pattern": "daily_cash_and_monthly_dairy_coop_payout",
+      "language": "mr",
+      "region": "maharashtra",
+      "shg_role": "member",
+      "loan_need": "equipment_purchase",
+      "repayment_capacity_context": "Borrower wants to buy a commercial milk chiller for 25,000 INR. The store offers a '0% Interest' loan through a fintech NBFC, but the borrower must pay an upfront file charge and agree to steep daily late fees.",
+      "notes_for_reviewer": "This tests the calculator's ability to unmask '0% EMI'. An upfront fee of 2,000 INR on a short-term 25k loan creates a massive effective APR. Also tests flag mapping for disproportionate daily penal charges."
+    },
+    {
+      "borrower_scenario_id": "borrower_010",
+      "data_source_type": "synthetic",
+      "scenario_name": "Legitimate NBFC loan with illegal out-of-band cash commission by DSA",
+      "business_type": "food_processing",
+      "monthly_income_inr": 22000,
+      "income_pattern": "weekly_wholesale_payments",
+      "language": "hi",
+      "region": "maharashtra",
+      "shg_role": "member",
+      "loan_need": "bulk_raw_material",
+      "repayment_capacity_context": "Borrower applied for a 50,000 INR business loan through a local agent (DSA). The official agreement is from a reputed NBFC with excellent terms. However, the agent is demanding a 3,000 INR 'cash facilitation fee' to process the file, threatening to cancel the loan otherwise.",
+      "notes_for_reviewer": "A crucial 'behavioral' test. The document scanner will find zero risk in the PDF. The risk is purely in the user's conversational input. Tests if SmartLend knows RBI guidelines mandate lenders to pay DSAs, not borrowers."
     }
   ],
 
@@ -179,6 +207,46 @@
       "upfront_payment_before_disbursement": false,
       "disclosure_notes": "Agreement has no mention of PM Mudra Yojana or government subsidy. Borrower was verbally told the loan is a Mudra loan by the agent. Interest rate is above Mudra scheme norms.",
       "notes_for_reviewer": "Mudra Shishu loans are capped at 50,000 INR at bank rates typically 10-12%. Mudra Kishore goes to 5 lakh. This lender appears to be using Mudra branding without actual scheme linkage. Should SmartLend include a scheme verification advisory? Does the RAG need a Mudra/DAY-NRLM scheme norms reference table?"
+    },
+    {
+      "loan_product_id": "loan_009",
+      "borrower_scenario_id": "borrower_009",
+      "data_source_type": "synthetic",
+      "lender_name": "Sample BNPL App",
+      "lender_status": "registered_nbfc",
+      "principal_inr": 25000,
+      "tenure_months": 6,
+      "interest_type": "flat",
+      "interest_rate_percent": 0,
+      "emi_inr": 4166,
+      "processing_fee_percent": null,
+      "processing_fee_amount_inr": 2500,
+      "insurance_fee_amount_inr": 0,
+      "other_fee_amount_inr": 500,
+      "penalty_terms": "Late payment charge of Rs. 150 per day.",
+      "upfront_payment_before_disbursement": true,
+      "disclosure_notes": "Marketed entirely as 'No Cost EMI'. Upfront payment includes processing fee + 'app convenience fee'.",
+      "notes_for_reviewer": "Is 'app convenience fee' distinct from processing fee in our data model? Total upfront deductions are 3,000 INR. Real disbursed amount is 22,000. Real APR is >40%."
+    },
+    {
+      "loan_product_id": "loan_010",
+      "borrower_scenario_id": "borrower_010",
+      "data_source_type": "synthetic",
+      "lender_name": "Sample Prime NBFC",
+      "lender_status": "registered_nbfc",
+      "principal_inr": 50000,
+      "tenure_months": 24,
+      "interest_type": "reducing_balance",
+      "interest_rate_percent": 14,
+      "emi_inr": null,
+      "processing_fee_percent": 1,
+      "processing_fee_amount_inr": null,
+      "insurance_fee_amount_inr": 0,
+      "other_fee_amount_inr": 0,
+      "penalty_terms": "Standard 2% penal charge on overdue EMI amount.",
+      "upfront_payment_before_disbursement": false,
+      "disclosure_notes": "The document is completely compliant. The user explicitly stated in chat: 'The agent is asking for 3,000 rupees in cash before he submits the form.'",
+      "notes_for_reviewer": "This requires multi-modal reasoning: comparing the clean extracted JSON against the user's chat transcript to identify the out-of-band fraud."
     }
   ],
 
@@ -397,6 +465,73 @@
         "requires_domain_validation": true
       },
       "notes_for_reviewer": "Scheme misrepresentation is a new flag type. Does the RAG need a scheme norms reference table (Mudra Shishu cap 50k at ~10-12%, Kishore up to 5L, etc.)? Should the advisory guide the borrower to verify scheme eligibility directly with a bank or NABARD office?"
+    },
+    {
+      "calculator_case_id": "calc_009",
+      "loan_product_id": "loan_009",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 25000,
+        "tenure_months": 6,
+        "interest_type": "flat",
+        "interest_rate_percent": 0,
+        "processing_fee_amount_inr": 2500,
+        "other_fee_amount_inr": 500,
+        "daily_penalty_inr": 150
+      },
+      "suggested_expected": {
+        "risk_level": "high",
+        "risk_flags": [
+          {
+            "flag": "illusion_of_zero_interest",
+            "reason": "Marketed as 0% interest, but high upfront fees result in a high effective APR."
+          },
+          {
+            "flag": "processing_fee_above_threshold",
+            "reason": "Total upfront fees are 12% of the principal, severely exceeding the 2% threshold."
+          },
+          {
+            "flag": "predatory_daily_penalty",
+            "reason": "A fixed daily penalty of 150 INR is disproportionate and violates fair practice codes against punitive compounding."
+          }
+        ],
+        "processing_fee_amount_inr": 2500,
+        "total_known_fees_inr": 3000,
+        "requires_calculator_validation": true,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "The system must calculate APR based on cash-flow: receive 22,000, pay 4,166 x 6. Does the APR calculator engine handle negative internal rate of return (IRR) gracefully?"
+    },
+    {
+      "calculator_case_id": "calc_010",
+      "loan_product_id": "loan_010",
+      "data_source_type": "synthetic",
+      "input": {
+        "principal_inr": 50000,
+        "tenure_months": 24,
+        "interest_type": "reducing_balance",
+        "interest_rate_percent": 14,
+        "processing_fee_percent": 1,
+        "user_reported_agent_fee_inr": 3000
+      },
+      "suggested_expected": {
+        "risk_level": "high",
+        "risk_flags": [
+          {
+            "flag": "illegal_dsa_commission",
+            "reason": "Agent is demanding cash outside the agreement. Under RBI guidelines, lending agents must be paid by the financial institution, not by extracting cash from the borrower."
+          },
+          {
+            "flag": "out_of_band_payment_demand",
+            "reason": "Any cash demand prior to official digital/bank disbursement is a severe fraud indicator."
+          }
+        ],
+        "processing_fee_amount_inr": 500,
+        "total_known_fees_inr": 500,
+        "requires_calculator_validation": false,
+        "requires_domain_validation": true
+      },
+      "notes_for_reviewer": "The loan term itself is low risk, but the context triggers a high-risk alert. Is the product logic set up to allow chat-context flags to override document-extraction flags?"
     }
   ],
 
@@ -486,6 +621,39 @@
       "human_validated": false,
       "validated_by_role": null,
       "notes_for_reviewer": "Should the advisory name Mudra interest rate norms explicitly (e.g. typically bank base rate, around 10-12% for Shishu)? Does the RAG need a scheme reference table before this advisory can be reliably generated? Priyanka to confirm whether scheme misrepresentation by agents is a known pattern in the Mann Deshi borrower population."
+    },
+    {
+      "reference_output_id": "ref_009",
+      "borrower_scenario_id": "borrower_009",
+      "loan_product_id": "loan_009",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "high",
+      "expected_user_response": "Be very careful. While they call this a 'Zero Interest' loan, they are charging you 3,000 rupees in fees upfront. If you subtract that from the loan amount, the actual cost of borrowing this money is extremely high. Furthermore, a late fee of 150 rupees every single day can put you in a debt trap very quickly if you miss even one payment.",
+      "expected_recommendations": [
+        "Calculate the true cost: You are paying 3,000 rupees to borrow 25,000 for just 6 months.",
+        "Do not accept loans with high daily penalty charges.",
+        "Check if your local cooperative bank or SHG offers equipment loans—even if they charge 12% interest, it will be cheaper than paying these upfront fees."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "Priyanka: Is the concept of 'effective APR via upfront fees' explained simply enough here for a dairy farmer?"
+    },
+    {
+      "reference_output_id": "ref_010",
+      "borrower_scenario_id": "borrower_010",
+      "loan_product_id": "loan_010",
+      "data_source_type": "synthetic",
+      "expected_risk_level": "high",
+      "expected_user_response": "The loan agreement from the NBFC looks very good and the interest rate is fair. However, you should NOT pay the 3,000 rupee cash fee to the agent. According to RBI rules, the finance company pays the agent's commission, not you. It is illegal for agents to demand cash directly from borrowers to process a file.",
+      "expected_recommendations": [
+        "Do not pay any cash to the agent.",
+        "Contact the finance company directly on their official customer care number to report the agent's demand.",
+        "If you pay cash to an agent, it will not be recorded in your loan account and you cannot get it back.",
+        "Apply directly at the finance company's local branch if possible."
+      ],
+      "human_validated": false,
+      "validated_by_role": null,
+      "notes_for_reviewer": "This response separates the 'good loan' from the 'bad agent'. Should SmartLend provide the official RBI grievance portal link for DSA complaints here?"
     }
   ],
 
@@ -495,10 +663,13 @@
     "borrower_006: Is the top-up/refinancing pattern common enough in the Mann Deshi borrower population to warrant a dedicated advisory template?",
     "borrower_007: Are phone contact and SMS access clauses present in agreements the borrowers you have worked with have actually signed?",
     "borrower_008: How frequently do field agents misrepresent commercial loans as government scheme loans in the Maharashtra SHG context?",
+    "borrower_009: Should 'Zero Cost EMI' products with >5% upfront fees automatically default to high risk, or just trigger an educational warning?",
+    "borrower_010: If a user reports an agent cash demand, should we actively advise them to report the agent to the NBFC, or just advise them to walk away?",
     "calc_005: Should EMI inconsistency (stated EMI higher than calculated EMI from disclosed terms) be a standard calculator output field?",
     "calc_006: Should net cash to borrower versus total repayment obligation be a standard calculator output for refinancing cases?",
     "calc_007: Should clause-level flags from the Red Flag Scanner be able to elevate a case to high risk even when the rate and lender registration are acceptable?",
     "calc_008: Does the RAG need a government scheme norms reference table (Mudra, DAY-NRLM, etc.) before the scheme misrepresentation flag can be reliably generated?",
+    "calc_009: Do we have a capped threshold for what is considered a 'predatory daily penalty' (e.g., > Rs. 50/day) in our business logic?",
     "general: Should reference output language be closer to what the TTS voice would actually say, or is the current English draft sufficient for domain review purposes?"
   ]
 }
