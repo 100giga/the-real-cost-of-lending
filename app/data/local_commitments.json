@@ -1,0 +1,31 @@
+{
+  "+911111111111": [
+    {
+      "commitment_id": "20fbd645-a855-4d9c-b073-b2d14a603527",
+      "name": "tractor rent",
+      "amount": 1000.0,
+      "due_day": 1,
+      "frequency": "monthly",
+      "status": "cancelled",
+      "timestamp": "2026-06-20T15:52:02.812811"
+    },
+    {
+      "commitment_id": "f48706be-8914-4129-b353-d032c5bb924a",
+      "name": "tractor rent",
+      "amount": 1000.0,
+      "due_day": 30,
+      "frequency": "monthly",
+      "status": "cancelled",
+      "timestamp": "2026-06-28T09:34:33.712325"
+    },
+    {
+      "commitment_id": "c262e93f-e421-484f-8e46-edfd22c98d63",
+      "name": "tractor rent",
+      "amount": 3000.0,
+      "due_day": 10.0,
+      "frequency": "monthly",
+      "status": "active",
+      "timestamp": "2026-07-04T13:12:56.362697"
+    }
+  ]
+}

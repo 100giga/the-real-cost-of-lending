@@ -34,7 +34,14 @@ Text: {request.text}
     raw_response = client.generate_text(prompt)
 
     try:
-        parsed = json.loads(raw_response)
+        cleaned = raw_response.strip()
+        if cleaned.startswith("```json"):
+            cleaned = cleaned[7:]
+        if cleaned.endswith("```"):
+            cleaned = cleaned[:-3]
+        cleaned = cleaned.strip()
+
+        parsed = json.loads(cleaned)
         return BookkeepingParseResponse(**parsed)
     except Exception:
         return BookkeepingParseResponse(

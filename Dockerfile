@@ -1,8 +1,8 @@
 FROM python:3.11-slim
 
 ENV PYTHONUNBUFFERED=1
-ENV PORT=8080
-
+ENV PORT=8090
+ENV USE_LOCAL_DB=false
 WORKDIR /app
 
 COPY requirements.txt .
